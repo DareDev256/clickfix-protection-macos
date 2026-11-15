@@ -1,6 +1,22 @@
-# ClickFix Defense Kit
+# ClickFix Defense Kit: ClickFix protection for macOS
 
-[![CI](https://github.com/DareDev256/clickfix-defense-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/DareDev256/clickfix-defense-kit/actions/workflows/ci.yml) [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0) ![Platform: macOS](https://img.shields.io/badge/platform-macOS-lightgrey) [![Release](https://img.shields.io/github/v/release/DareDev256/clickfix-defense-kit)](https://github.com/DareDev256/clickfix-defense-kit/releases)
+ClickFix protection for macOS: seven small defensive tools that stop, flag or contain the paste-this-command attacks (ClickFix, fake CAPTCHA, fake fix-it prompts) that install AMOS (Atomic) and Poseidon infostealers, for solo developers, freelancers and families who use one Mac for everything.
+
+![ShellGuard stopping a curl piped into bash in zsh: it explains what the command does and asks for a typed phrase before anything runs](docs/screenshots/2026-11-15_clickfix-protection-shellguard-block.png)
+
+## Quick start
+
+Read the code first. There is deliberately no `curl | bash` installer.
+
+```sh
+git clone https://github.com/DareDev256/clickfix-protection-macos.git
+cd clickfix-protection-macos
+./install.sh      # interactive menu: install any tool on its own, or uninstall
+```
+
+In an incident right now? Run `./panic.sh` or open [INCIDENT.md](./INCIDENT.md). License: Apache 2.0, see [LICENSE](./LICENSE).
+
+[![CI](https://github.com/DareDev256/clickfix-protection-macos/actions/workflows/ci.yml/badge.svg)](https://github.com/DareDev256/clickfix-protection-macos/actions/workflows/ci.yml) [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0) ![Platform: macOS](https://img.shields.io/badge/platform-macOS-lightgrey) [![Release](https://img.shields.io/github/v/release/DareDev256/clickfix-protection-macos)](https://github.com/DareDev256/clickfix-protection-macos/releases)
 
 **A small, honest, defensive toolkit for solo developers, freelancers, and families
 who use one Mac for everything — built after a single human moment cost me my
@@ -152,8 +168,8 @@ step that cannot be undone.
 Clone the repo, read the code, then run the top-level menu installer:
 
 ```sh
-git clone https://github.com/DareDev256/clickfix-defense-kit.git
-cd clickfix-defense-kit
+git clone https://github.com/DareDev256/clickfix-protection-macos.git
+cd clickfix-protection-macos
 ./install.sh
 ```
 

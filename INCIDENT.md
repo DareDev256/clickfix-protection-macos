@@ -233,6 +233,6 @@ The cost of skipping a necessary one is doing this whole list again in a month.
 
 ---
 
-*Part of the [ClickFix Defense Kit](https://github.com/DareDev256/clickfix-defense-kit).
+*Part of the [ClickFix Defense Kit](https://github.com/DareDev256/clickfix-protection-macos).
 Written after a real breach. If you are reading this during one: work the list
 in order, and it will be over sooner than it feels right now.*

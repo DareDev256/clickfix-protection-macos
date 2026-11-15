@@ -87,7 +87,7 @@ is the right 70%-effort / full-effect choice.
 ## Install
 
 ```sh
-cd clickfix-defense-kit/clipsentinel   # from wherever you cloned the repo
+cd clickfix-protection-macos/clipsentinel   # from wherever you cloned the repo
 chmod +x install.sh clipsentinel.sh
 ./install.sh            # install + start, and run at every login
 ```

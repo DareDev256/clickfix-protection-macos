@@ -123,8 +123,8 @@ not take that on trust, and you should not have to. Two independent checks:
 SSH key. Make this step zero, before you read or run anything:
 
 ```sh
-git clone https://github.com/DareDev256/clickfix-defense-kit.git
-cd clickfix-defense-kit
+git clone https://github.com/DareDev256/clickfix-protection-macos.git
+cd clickfix-protection-macos
 
 # fetch the signer, then verify the tag
 mkdir -p ~/.config/git
