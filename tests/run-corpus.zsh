@@ -2,7 +2,7 @@
 # run-corpus.zsh — assert the shared grammar against tests/corpus.tsv
 # ---------------------------------------------------------------------------
 # Runs every corpus row through lib/clickfix-grammar.zsh and asserts the
-# verdict matches. Exits non-zero with a per-row diff on any mismatch.
+# verdict matches and stderr stays empty. Exits non-zero with a per-row diff.
 #
 # This executes NOTHING from the corpus. Each command string is passed to
 # clickfix_check as data and never reaches a shell.
@@ -34,6 +34,10 @@ fi
 
 source "$GRAMMAR"
 
+typeset -r STDERR_FILE=$(mktemp "${TMPDIR:-/tmp}/clickfix-corpus.XXXXXX")
+[[ -f $STDERR_FILE ]] || exit 2
+trap 'rm -f -- "$STDERR_FILE"' EXIT
+
 typeset -i pass=0 fail=0 lineno=0
 typeset -a failures
 
@@ -49,15 +53,22 @@ while IFS= read -r line || [[ -n $line ]]; do
     print -u2 -- "${YEL}SKIP${RST} line $lineno: no TAB separator"
     continue
   fi
-  if [[ $expected != (block|warn|silent) ]]; then
+  if [[ $expected != (block|warn|warn+|silent) ]]; then
     print -u2 -- "${RED}FATAL${RST} line $lineno: bad verdict '$expected'"
     exit 2
   fi
+  if [[ $cmd == multiline$'\t'* ]]; then
+    cmd=${cmd#*$'\t'}
+    cmd=${(g::)cmd}
+  fi
 
-  clickfix_check "$cmd"
+  clickfix_check "$cmd" 2>| "$STDERR_FILE"
   typeset got=$CLICKFIX_VERDICT
 
-  if [[ $got == $expected ]]; then
+  if [[ -s $STDERR_FILE ]]; then
+    (( fail++ ))
+    failures+=( "line $lineno: unexpected stderr (expected $expected, got $got)"$'\n'"    $cmd"$'\n'"    $(<"$STDERR_FILE")" )
+  elif [[ $got == $expected || $expected == warn+ && $got == (warn|block) ]]; then
     (( pass++ ))
     (( VERBOSE )) && print -r -- "${GRN}ok${RST}   ${DIM}${expected}${RST}  $cmd"
   else

@@ -33,16 +33,14 @@ your clipboard.
 The same "download/decode-and-execute" grammar ShellGuard uses (kept in lockstep
 so the two layers agree):
 
-- `curl|wget|fetch ... | sh|bash|zsh|python|perl|ruby|node` (download piped to an interpreter)
-- `eval $(curl ...)` / `exec $(wget ...)` (eval/exec of a command substitution)
+- `curl ... | sh` (download piped to a shell)
+- `eval "$(curl ...)"` (eval of a command substitution)
 - `base64 -d ... | sh` (decode piped to an interpreter)
-- `echo <long-base64-blob> | base64 ...`
 - bash `/dev/tcp/` or `/dev/udp/` reverse-shell redirects
-- `osascript ... | sh`
+- AppleScript that uses `do shell script` to call a downloader
 
-It deliberately does **not** alert on a bare `curl` — only on the pipe-to-
-interpreter / eval / decode kill chain. Alerting on plain `curl` would just train
-you to ignore the warning.
+A plain download stays silent. More examples are in the
+[shared test cases](../shellguard/test-cases.md).
 
 ### Allowlist (avoiding false positives)
 
