@@ -2,10 +2,9 @@
 
 Part of the **ClickFix Defense Kit**.
 
-A zsh guard that intercepts dangerous "download-and-execute" / "decode-and-execute"
-commands **before they run**, explains in plain language what the command would do,
-and forces you to type a confirmation phrase before it will execute. Everything
-else runs untouched.
+A zsh guard that flags common download-and-execute and decode-and-execute
+commands **before they run**. It explains what triggered the guard and asks
+for a confirmation phrase on a block or a single Enter on a warning.
 
 This is the load-bearing control in the kit: it blocks at the **execute** moment,
 which is the last and most authoritative point in the chain.
@@ -39,35 +38,33 @@ explains the risk, and makes you type a full phrase (default `I-UNDERSTAND`) on 
 terminal itself. A typed phrase — not a single `y` — is intentional: one keypress
 is too easy to muscle-memory through.
 
-> **Honest limits.** ShellGuard reduces risk and raises literacy. It cannot stop a
-> determined user who reads the warning and types the confirmation phrase anyway,
-> and it only guards your **zsh** prompt — it does not protect `bash`, other shells,
-> a command run from a script, or text pasted into an app that isn't your shell.
-> Pair it with the clipboard watcher (warns at copy time) and the exposure scanner
-> from the rest of the kit.
+**Limits.** String matching cannot catch every shell trick. Runtime command
+names, indirect variable or file transfers, and download and execution steps
+submitted separately can get through. ShellGuard runs at the interactive zsh
+prompt, so commands submitted through other shells or run from scripts can
+fall outside its view. [Known gaps](./test-cases.md#known-limits)
 
 ---
 
 ## What it flags
 
-ShellGuard fires only on the dangerous **shape** of a command, not on the mere
-presence of `curl`. It detects:
+ShellGuard checks how commands use downloaded or decoded content.
 
 | Pattern | Example |
 |---|---|
-| Download piped into a shell/interpreter | `curl … \| sh`, `wget -qO- … \| sudo bash`, `fetch … \| zsh` |
+| Download piped into a shell or interpreter | `curl … \| sh`, `curl … \|& sh`, `{ curl …; } \| sh` |
+| Download in a process substitution or here-string | `bash <(curl …)`, `source <(curl …)`, `curl … > >(sh)` |
+| Downloaded variable used as code | `x=$(curl …); eval "$x"`, `x=$(curl …); sh <<< "$x"` |
+| Downloaded or cloned file run in a later command (warn) | `curl -o f …; source f`, `git clone … && sh repo/install.sh` |
 | `eval`/`exec`/`source` of a remote command substitution | `eval "$(curl -s …)"`, `exec $(wget …)` |
 | base64 decode piped into a shell | `base64 -d … \| sh`, `echo <blob> \| base64 -d \| bash` |
-| Long base64 blob piped into base64/openssl/a shell | `echo TUFM… \| base64 -d` |
-| Inline interpreter that fetches + execs | `python3 -c '…urllib…exec(...)'`, `node -c '…http…'` |
+| Inline interpreter that fetches and executes | `python3 -c '…urllib…exec(...)'` |
 | Remote content piped into `osascript` (AppleScript) | `curl … \| osascript` |
-| `osascript` output piped into a shell | `osascript … \| bash` |
 | bash reverse-shell redirect | `… >& /dev/tcp/10.0.0.1/4444 0>&1` |
 
-It does **not** fire on ordinary commands — `curl -O https://example.com/x.tgz`,
-`git clone …`, `cat f \| base64`, `python3 -c 'print(1+1)'`, `npm run build \| tee`,
-etc. all run with no prompt. See [`test-cases.md`](./test-cases.md) for the full
-safe-vs-dangerous matrix that the regex is verified against.
+The 307-case macOS corpus includes commands that should stay silent, such as
+cloning a repo before running `npm test`, comparing downloads with `diff`, and
+passing downloaded JSON to `jq`. [Test cases](./test-cases.md)
 
 ---
 
@@ -114,9 +111,10 @@ command is pasted, before you even press Enter.
 Over-prompting is the #1 reason people disable a guard and then ignore it. ShellGuard
 ships with mitigations, all overridable in `~/.zshrc` **after** the source line.
 
-**1. Trusted-installer allowlist.** If every download URL in a flagged command points
-at a trusted installer, the guard stays silent. There are two lists, and the
-distinction is load-bearing:
+**1. Trusted-installer allowlist.** The guard can waive eligible download-and-run
+findings when it can identify literal HTTPS origins and all URLs match its trust
+lists. Other reasons, including decoding into a shell and raw sockets, still
+prompt.
 
 - `CLICKFIX_ALLOW_HOSTS` — **single-tenant** hosts only, where the domain owner
   controls every byte served: `sh.rustup.rs`, `get.docker.com`,
@@ -169,8 +167,8 @@ over disabling the guard — that keeps protection on for everything else.
 
 ## Cost
 
-Effectively zero. The regex runs once per Enter keypress on a short string. There's
-no daemon, no network, no logging of your commands, and nothing leaves your machine.
+Classification runs locally when you press Enter. ShellGuard uses no daemon,
+makes no network calls, and keeps no command log.
 
 ---
 
@@ -180,7 +178,7 @@ no daemon, no network, no logging of your commands, and nothing leaves your mach
 |---|---|
 | `shellguard.zsh` | The guard (ZLE `accept-line` + `bracketed-paste` widgets) |
 | `install.sh` | Idempotent installer / uninstaller for `~/.zshrc` |
-| `test-cases.md` | Safe-vs-dangerous command matrix the regex is verified against |
+| `test-cases.md` | Example verdicts, test commands, and known gaps |
 | `README.md` | This file |
 
 Defensive use only.

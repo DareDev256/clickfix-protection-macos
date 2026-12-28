@@ -123,6 +123,12 @@ escalate → persist → exfiltrate**, plus a self-audit of what's already expos
 | **[WatchPost](./watchpost)** | **Persist** | A zero-dependency, cron-scheduled persistence + login-item baseline-diff for **unattended** Macs (e.g. a headless Mac Mini). Flags new/tampered LaunchAgents, LaunchDaemons, cron, and login items with a `codesign` verdict. | **Objective-See's BlockBlock/KnockKnock win the real-time, signing-aware version** — use those on a Mac you sit at. WatchPost's only non-duplicative slice is the **headless, notification-wired** diff for a machine where an interactive prompt can't reach you. |
 | **[GuestMode](./guestmode)** | **Contain** | A safe wrapper + manual guide for creating a **standard, non-admin** macOS account for movie night / family / guests, so a phished password can't escalate and the guest can't read your `~/dev` or `~/.secrets`. | A **stock-macOS** blast-radius reducer. No novelty in the mechanism — the value is packaging the right setting with the right honest explanation for the exact victim profile. Containment, not prevention. |
 
+ShellGuard and ClipSentinel share a command classifier checked against
+307 cases on macOS. String matching cannot catch every shell trick. The
+classifier can miss dynamically built commands, indirect data flow, and
+downloads and execution submitted at separate prompts. ShellGuard sees commands
+submitted through interactive zsh. [Detection coverage and limits](./shellguard/test-cases.md)
+
 > **A note on honesty (read it):** the kit's real novelty is **not** any single
 > monitor. It's three things stacked: (1) **ShellGuard's** execute-time,
 > zero-permission grammar gate — no longer an *unoccupied* control point, since

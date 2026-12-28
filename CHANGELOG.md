@@ -5,6 +5,23 @@ All notable changes to the ClickFix Defense Kit are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] — 2026-12-28
+
+### Fixed
+
+- ShellGuard and ClipSentinel now recognize process substitutions, `|&`, grouped
+  downloads in pipelines, and downloaded variables sent to a shell or `eval`.
+- A download followed by `source` or `.` warns. Cloning a repository and then
+  executing a file from its checkout also warns, including after `cd`.
+- Installer waivers require literal HTTPS origins. The URL authority is parsed
+  before stripping userinfo, and scoped installer paths with traversal segments
+  stay subject to the guard.
+- Heredoc handling keeps the stricter verdict from the full submission and the
+  heredoc-aware pass, which can recover commands after apostrophes in body text.
+- Expanded the macOS corpus to 307 cases, including routine developer commands
+  that should stay silent. The interactive ZLE test uses harmless marker
+  commands and sends download-shaped fixtures to the classifier as strings.
+
 ## [0.3.0] — 2026-07-29
 
 ### Added — DownloadTriage (7th tool)

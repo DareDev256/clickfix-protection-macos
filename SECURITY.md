@@ -106,7 +106,7 @@ changelog.
 
 ## Scope
 
-In scope: the code in this repository (the six tools, the installers, the docs).
+In scope are the seven tools in this repository, their installers, and the docs.
 
 Out of scope: the upstream tools this kit points you at (Objective-See,
 Thinkst Canarytokens, Gitleaks, macOS itself) — report those to their
@@ -132,8 +132,8 @@ echo 'tdotssolutionsz@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE
   >> ~/.config/git/allowed_signers   # full key below
 git config gpg.ssh.allowedSignersFile ~/.config/git/allowed_signers
 
-git verify-tag v0.1.1     # must print "Good \"git\" signature"
-git checkout v0.1.1
+git verify-tag v0.3.1     # must print "Good \"git\" signature"
+git checkout v0.3.1
 ```
 
 The signing key fingerprint is:
@@ -179,6 +179,27 @@ than shipped enabled — granting root to an unsigned binary is itself a malware
 trust profile, and this project is not going to ask you to do that.
 
 ---
+
+## Shell detection coverage in v0.3.1
+
+The shared classifier uses zsh's lexer and inspects the structure of the
+submitted text. It passes 307 corpus cases on macOS. Corpus tests give every
+command to `clickfix_check` as a string. The ZLE test exercises the confirmation
+widget with harmless marker commands.
+
+String matching cannot catch every shell trick. These cases can still go undetected.
+
+- Command names resolved through runtime variables, aliases, and functions.
+- Downloaded data passed through complex expansions or shell control flow, and
+  code inside arbitrary interpreter arguments.
+- Downloads and execution submitted separately, and files with destinations
+  chosen by the server or calculated at runtime.
+- Commands run by scripts or other shells outside ShellGuard's interactive zsh
+  hook. The shared grammar also has no view into fetched bytes or redirect
+  destinations.
+
+See [the ShellGuard test cases](./shellguard/test-cases.md) for the covered
+patterns and expected verdicts.
 
 ## Published bypasses in v0.1.0 (fixed in v0.1.1)
 
@@ -296,11 +317,9 @@ including the missing-decoy check that is itself a breach signal.
 
 ### What this changed about how the kit is built
 
-Detection now lives in one tokenizer, `lib/clickfix-grammar.zsh`, shared by both
-layers. It is asserted by `tests/corpus.tsv`, which contains every payload above
-plus every known false positive, and runs on **macOS** CI runners — `[[ =~ ]]`
-binds to the platform regex library, so a Linux-green corpus proves nothing
-about the only platform this kit runs on.
+Detection now lives in `lib/clickfix-grammar.zsh`, shared by both layers.
+`tests/corpus.tsv` checks reported regressions and ordinary developer commands on
+**macOS** CI runners.
 
 The general lesson, stated plainly: a hand-written regex over an unparsed shell
 command cannot survive ordinary shell syntax. If you are building something
